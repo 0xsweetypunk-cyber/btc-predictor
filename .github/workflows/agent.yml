@@ -4,7 +4,14 @@ on:
     - cron: "17 */4 * * *"   # tiap 4 jam (UTC)
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+        - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/agent_report.md
+          git diff --cached --quiet || git commit -m "data: laporan agen"
+          git pull --rebase
+          git push
 jobs:
   agent:
     runs-on: ubuntu-latest
