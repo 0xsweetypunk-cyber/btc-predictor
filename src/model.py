@@ -39,7 +39,15 @@ def walk_forward(df, name, fee, threshold, splits=5):
     probs, rets = np.array(probs), np.array(rets)
     pos = (probs >= threshold).astype(float)          # long atau di luar pasar
     net = pos * rets - np.abs(np.diff(pos, prepend=0)) * fee
+    # skenario long/short: TURUN berarti posisi short
+    turun = probs <= 1 - threshold
+    ls = pos - turun.astype(float)
+    net_ls = ls * rets - np.abs(np.diff(ls, prepend=0)) * fee
+    tepat_turun = float(np.mean(np.array(truth)[turun] == 0)) if turun.any() else np.nan
     return {
+        "sinyal_turun": int(turun.sum()),
+        "tepat_turun": tepat_turun,
+        "return_long_short": np.prod(1 + net_ls) - 1,
         "model": name,
         "akurasi": accuracy_score(truth, probs >= 0.5),
         "akurasi_baseline": accuracy_score(truth, base),
