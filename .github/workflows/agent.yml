@@ -1,17 +1,10 @@
 name: Agen BTC
 on:
   schedule:
-    - cron: "17 */4 * * *"   # tiap 4 jam (UTC)
+    - cron: "17 */4 * * *"
   workflow_dispatch:
 permissions:
   contents: write
-        - run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/agent_report.md
-          git diff --cached --quiet || git commit -m "data: laporan agen"
-          git pull --rebase
-          git push
 jobs:
   agent:
     runs-on: ubuntu-latest
@@ -28,3 +21,10 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -m src.agent
       - run: cat data/agent_report.md >> "$GITHUB_STEP_SUMMARY"
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/agent_report.md
+          git diff --cached --quiet || git commit -m "data: laporan agen"
+          git pull --rebase
+          git push
