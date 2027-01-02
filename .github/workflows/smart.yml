@@ -1,0 +1,31 @@
+name: Smart Money
+on:
+  schedule:
+    - cron: "32 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: smart-money
+jobs:
+  smart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - env:
+          SMART_WALLETS: ${{ vars.SMART_WALLETS }}
+          SMART_MIN_USD: ${{ vars.SMART_MIN_USD }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m src.smart_money
+      - run: cat data/smart_money.md >> "$GITHUB_STEP_SUMMARY"
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/smart_money.md data/smart_money_state.json
+          git diff --cached --quiet || git commit -m "data: smart money"
+          git pull --rebase
+          git push
