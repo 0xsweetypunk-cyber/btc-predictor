@@ -1,0 +1,36 @@
+name: Laporan Market
+on:
+  schedule:
+    - cron: "12 * * * *"     # laporan 1h
+    - cron: "22 */4 * * *"   # laporan 4h
+  workflow_dispatch:
+    inputs:
+      timeframe:
+        type: choice
+        options: ["1h", "4h"]
+        default: "1h"
+permissions:
+  contents: write
+jobs:
+  market:
+    runs-on: ubuntu-latest
+    env:
+      TF: ${{ inputs.timeframe || (github.event.schedule == '22 */4 * * *' && '4h') || '1h' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m src.market --timeframe "$TF"
+      - run: cat "data/market_$TF.md" >> "$GITHUB_STEP_SUMMARY"
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "data/market_$TF.md"
+          git diff --cached --quiet || git commit -m "data: laporan market $TF"
+          git pull --rebase
+          git push
